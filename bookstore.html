@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Folio & Co. — Online Bookstore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #f7f3ee;
+      --parchment: #ede8df;
+      --ink:     #1c1a17;
+      --ink-soft:#4a4540;
+      --rust:    #b84f2e;
+      --rust-light:#d4613a;
+      --gold:    #c9922a;
+      --card-bg: #ffffff;
+      --shadow:  0 4px 24px rgba(28,26,23,.10);
+      --shadow-hover: 0 12px 40px rgba(28,26,23,.18);
+      --radius:  16px;
+      --nav-h:   68px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--nav-h);
+      background: rgba(247,243,238,.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--parchment);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem; font-weight: 700;
+      color: var(--ink); text-decoration: none;
+      letter-spacing: -.3px;
+    }
+    .logo span { color: var(--rust); }
+
+    .nav-links {
+      display: flex; gap: 2.4rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .9rem; font-weight: 500;
+      color: var(--ink-soft); text-decoration: none;
+      letter-spacing: .4px;
+      transition: color .2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 2px;
+      background: var(--rust);
+      transition: width .25s ease;
+    }
+    .nav-links a:hover { color: var(--rust); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--ink); color: var(--cream) !important;
+      padding: .45rem 1.1rem; border-radius: 6px;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--rust) !important; color: #fff !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 80px 5% 60px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 0%, #e8d9c580 0%, transparent 70%),
+        var(--cream);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: .78rem; font-weight: 500; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--rust);
+      border: 1px solid var(--rust); border-radius: 50px;
+      padding: .3rem .9rem; margin-bottom: 1.4rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      line-height: 1.12; font-weight: 700;
+      max-width: 680px;
+    }
+    .hero h1 em { color: var(--rust); font-style: italic; }
+
+    .hero p {
+      margin-top: 1.1rem;
+      font-size: 1.05rem; font-weight: 300; color: var(--ink-soft);
+      max-width: 520px; line-height: 1.7;
+    }
+
+    /* decorative rule */
+    .divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--rust), var(--gold));
+      border-radius: 2px; margin: 2.8rem auto 0;
+    }
+
+    /* ── Section Label ── */
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700;
+      text-align: center; margin-bottom: .5rem;
+    }
+    .section-sub {
+      text-align: center; color: var(--ink-soft);
+      font-size: .95rem; font-weight: 300; margin-bottom: 2.8rem;
+    }
+
+    /* ── Book Grid ── */
+    #books { padding: 70px 5% 90px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 28px;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    /* ── Book Card ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform .3s ease, box-shadow .3s ease;
+      border: 1px solid rgba(0,0,0,.04);
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Cover image area */
+    .card-cover {
+      position: relative; overflow: hidden;
+      height: 230px;
+      background: var(--parchment);
+    }
+    .card-cover img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .45s ease;
+    }
+    .card:hover .card-cover img { transform: scale(1.05); }
+
+    .badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--rust); color: #fff;
+      font-size: .68rem; font-weight: 500; letter-spacing: .8px;
+      text-transform: uppercase; padding: .3rem .7rem;
+      border-radius: 4px;
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 20px 20px 0;
+      flex: 1;
+    }
+    .genre {
+      font-size: .73rem; font-weight: 500; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: .4rem;
+    }
+    .card-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 700; line-height: 1.3;
+      margin-bottom: .5rem; color: var(--ink);
+    }
+    .card-body p {
+      font-size: .87rem; color: var(--ink-soft);
+      line-height: 1.65; font-weight: 300;
+    }
+
+    /* Card footer */
+    .card-foot {
+      padding: 18px 20px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--parchment);
+      margin-top: 16px;
+    }
+
+    .price { display: flex; flex-direction: column; }
+    .price .mrp {
+      font-size: .72rem; color: #aaa;
+      text-decoration: line-through; font-weight: 300;
+    }
+    .price .amount {
+      font-size: 1.15rem; font-weight: 500; color: var(--ink);
+    }
+    .price .amount span { font-size: .85rem; }
+
+    .btn-buy {
+      background: var(--rust); color: #fff;
+      border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem; font-weight: 500;
+      padding: .6rem 1.25rem; border-radius: 8px;
+      letter-spacing: .3px;
+      transition: background .22s, transform .15s;
+    }
+    .btn-buy:hover {
+      background: var(--rust-light);
+      transform: scale(1.04);
+    }
+    .btn-buy:active { transform: scale(.98); }
+
+    /* ── Banner Strip ── */
+    .banner {
+      background: var(--ink);
+      color: var(--cream);
+      text-align: center;
+      padding: 52px 5%;
+    }
+    .banner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700; margin-bottom: .6rem;
+    }
+    .banner h2 em { color: var(--gold); font-style: italic; }
+    .banner p { font-weight: 300; color: #bbb; font-size: .95rem; }
+
+    /* ── Contact ── */
+    #contact {
+      padding: 70px 5% 80px;
+      max-width: 680px; margin: 0 auto;
+      text-align: center;
+    }
+    #contact form { margin-top: 2rem; display: flex; flex-direction: column; gap: 14px; }
+
+    #contact input,
+    #contact textarea {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem; font-weight: 300;
+      padding: .85rem 1rem;
+      border: 1.5px solid var(--parchment);
+      border-radius: 10px;
+      background: #fff; color: var(--ink);
+      outline: none;
+      transition: border-color .2s;
+      resize: none;
+    }
+    #contact input:focus,
+    #contact textarea:focus { border-color: var(--rust); }
+
+    #contact textarea { min-height: 120px; }
+
+    #contact button {
+      align-self: center;
+      background: var(--ink); color: var(--cream);
+      border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem; font-weight: 500;
+      padding: .85rem 2.6rem; border-radius: 10px;
+      transition: background .22s, transform .15s;
+    }
+    #contact button:hover { background: var(--rust); transform: translateY(-2px); }
+
+    /* ── Footer ── */
+    footer {
+      background: #141210;
+      color: #888;
+      padding: 40px 5% 28px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    .foot-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; color: var(--cream); font-weight: 700;
+    }
+    .foot-logo span { color: var(--rust); }
+    .foot-links { display: flex; gap: 2rem; }
+    .foot-links a {
+      color: #888; text-decoration: none; font-size: .85rem;
+      transition: color .2s;
+    }
+    .foot-links a:hover { color: var(--cream); }
+    .foot-copy { font-size: .78rem; color: #555; }
+
+    /* ── Hamburger (mobile) ── */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; border: none; background: none; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: .3s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; flex-direction: column; position: fixed;
+        top: var(--nav-h); left: 0; right: 0;
+        background: rgba(247,243,238,.97); backdrop-filter: blur(12px);
+        padding: 1.5rem 5%; gap: 1.2rem; border-bottom: 1px solid var(--parchment);
+      }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+      .hero { padding: 60px 5% 40px; }
+    }
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav id="home">
+    <a class="logo" href="#home">Folio <span>&</span> Co.</a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#books">Books</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#books" class="nav-cta">Shop Now</a></li>
+    </ul>
+
+    <button class="hamburger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <header class="hero">
+    <span class="hero-tag">✦ Curated Reads for Every Soul</span>
+    <h1>Your Next Great <em>Story</em><br>Starts Here</h1>
+    <p>Discover handpicked books across every genre — from timeless classics to contemporary bestsellers, delivered right to your door.</p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- ── Book Grid ── -->
+  <section id="books">
+    <p class="section-label">Featured Books</p>
+    <p class="section-sub">Carefully curated for curious minds</p>
+
+    <div class="grid">
+
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&q=80" alt="The Midnight Library"/>
+          <span class="badge">Bestseller</span>
+        </div>
+        <div class="card-body">
+          <p class="genre">Fiction · Fantasy</p>
+          <h3>The Midnight Library</h3>
+          <p>Nora Seed finds a library between life and death — each book a chance to live a different life. A profound meditation on regret, hope, and the beauty of the life we actually have.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹599</span>
+            <span class="amount"><span>₹</span>399</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80" alt="Atomic Habits"/>
+          <span class="badge">New</span>
+        </div>
+        <div class="card-body">
+          <p class="genre">Self-Help · Productivity</p>
+          <h3>Atomic Habits</h3>
+          <p>James Clear reveals how tiny changes compound into remarkable results. Learn a proven system for building good habits and breaking bad ones — one small step at a time.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹799</span>
+            <span class="amount"><span>₹</span>549</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1495640388908-05fa85288e61?w=400&q=80" alt="Dune"/>
+        </div>
+        <div class="card-body">
+          <p class="genre">Science Fiction</p>
+          <h3>Dune</h3>
+          <p>Set on the desert planet Arrakis, Frank Herbert's epic masterpiece follows Paul Atreides as he navigates politics, religion, and survival in a world where spice is everything.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹899</span>
+            <span class="amount"><span>₹</span>649</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&q=80" alt="Sapiens"/>
+          <span class="badge">Top Pick</span>
+        </div>
+        <div class="card-body">
+          <p class="genre">History · Non-Fiction</p>
+          <h3>Sapiens</h3>
+          <p>Yuval Noah Harari traces the history of humankind from the Stone Age to the present. A sweeping narrative that challenges how we think about our species and our future.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹699</span>
+            <span class="amount"><span>₹</span>479</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=400&q=80" alt="The Alchemist"/>
+        </div>
+        <div class="card-body">
+          <p class="genre">Fiction · Philosophy</p>
+          <h3>The Alchemist</h3>
+          <p>Paulo Coelho's enchanting novel follows young Santiago on a journey to find treasure. A timeless fable about listening to your heart and pursuing your Personal Legend.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹499</span>
+            <span class="amount"><span>₹</span>329</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&q=80" alt="Deep Work"/>
+          <span class="badge">Staff Pick</span>
+        </div>
+        <div class="card-body">
+          <p class="genre">Productivity · Business</p>
+          <h3>Deep Work</h3>
+          <p>Cal Newport makes the case that focused, distraction-free work is the superpower of the 21st century. A practical guide to cultivating deep focus and producing your best output.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹749</span>
+            <span class="amount"><span>₹</span>499</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 7 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=400&q=80" alt="Thinking, Fast and Slow"/>
+        </div>
+        <div class="card-body">
+          <p class="genre">Psychology · Science</p>
+          <h3>Thinking, Fast and Slow</h3>
+          <p>Daniel Kahneman explores the two systems that drive the way we think — intuitive and deliberate. A landmark in modern psychology that will change how you see decisions.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹849</span>
+            <span class="amount"><span>₹</span>579</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+      <!-- Card 8 -->
+      <div class="card">
+        <div class="card-cover">
+          <img src="https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=400&q=80" alt="Norwegian Wood"/>
+          <span class="badge">Classic</span>
+        </div>
+        <div class="card-body">
+          <p class="genre">Literary Fiction</p>
+          <h3>Norwegian Wood</h3>
+          <p>Haruki Murakami's tender coming-of-age story set in 1960s Tokyo. A deeply moving novel about love, loss, and the fragile beauty of youth that lingers long after the last page.</p>
+        </div>
+        <div class="card-foot">
+          <div class="price">
+            <span class="mrp">₹599</span>
+            <span class="amount"><span>₹</span>419</span>
+          </div>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Banner ── -->
+  <div class="banner">
+    <h2>Free Shipping on Orders Over <em>₹999</em></h2>
+    <p>Use code <strong>FOLIO20</strong> for an extra 20% off your first order</p>
+  </div>
+
+  <!-- ── Contact ── -->
+  <section id="contact">
+    <p class="section-label">Get in Touch</p>
+    <p class="section-sub">Have a question? We'd love to hear from you.</p>
+
+    <form onsubmit="return false;">
+      <input type="text" placeholder="Your Name" required />
+      <input type="email" placeholder="Email Address" required />
+      <textarea placeholder="Your message…"></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <div class="foot-logo">Folio <span>&</span> Co.</div>
+    <nav class="foot-links">
+      <a href="#home">Home</a>
+      <a href="#books">Books</a>
+      <a href="#contact">Contact</a>
+      <a href="#">Privacy</a>
+    </nav>
+    <p class="foot-copy">© 2026 Folio & Co. All rights reserved. Made with ♥ for book lovers.</p>
+  </footer>
+
+  <!-- ── Mobile menu toggle ── -->
+  <script>
+    const burger = document.getElementById('burger');
+    const nav    = document.getElementById('navLinks');
+    burger.addEventListener('click', () => nav.classList.toggle('open'));
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+  </script>
+
+</body>
+</html>
